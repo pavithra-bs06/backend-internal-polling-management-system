@@ -1,0 +1,64 @@
+erDiagram
+    USERS {
+        ObjectId _id PK
+        string name
+        string email UK "stored lowercase"
+        string passwordHash "BCrypt, never returned"
+        string role "USER, ADMIN"
+        bool active
+        date lastLoginAt
+        date createdAt
+        date updatedAt
+        long version
+    }
+
+    POLLS {
+        ObjectId _id PK
+        string title
+        string description
+        string status "ACTIVE, CLOSED"
+        date startsAt "optional"
+        date endsAt "optional, null = no expiry"
+        array options "embedded poll_option entries, 2 or more"
+        object createdBy FK "embedded user_ref"
+        bool deleted "soft delete"
+        date deletedAt
+        date createdAt
+        date updatedAt
+        long version
+    }
+
+    user_ref {
+        ObjectId userId FK "users._id"
+        string name "copy of users.name"
+    }
+
+    poll_option {
+        ObjectId optionId "generated when poll is created"
+        string text "option label"
+    }
+
+    VOTES {
+        ObjectId _id PK
+        ObjectId pollId FK "polls._id"
+        ObjectId userId FK "users._id"
+        ObjectId optionId "polls.options.optionId"
+        date votedAt
+    }
+
+    REVOKED_TOKENS {
+        ObjectId _id PK
+        string jti UK "token id"
+        ObjectId userId FK "users._id"
+        date revokedAt
+        date expiresAt "TTL index deletes the row"
+    }
+
+    POLLS ||--|| user_ref : "1:1 · createdBy (embedded)"
+    POLLS ||--|{ poll_option : "1:M · options[] (embedded)"
+
+    USERS ||..o{ user_ref : "1:M · createdBy.userId (ADMIN creates polls)"
+    USERS ||..o{ VOTES : "1:M · votes.userId"
+    POLLS ||..o{ VOTES : "1:M · votes.pollId"
+    poll_option ||..o{ VOTES : "1:M · votes.optionId"
+    USERS ||..o{ REVOKED_TOKENS : "1:M · userId (logout)"
