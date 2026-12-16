@@ -7,6 +7,7 @@ const {
   closePoll,
   deletePoll,
 } = require('../controllers/pollController');
+const { castVote, myVoteStatus } = require('../controllers/voteController');
 
 const router = express.Router();
 
@@ -19,5 +20,8 @@ router.post('/', authorize('ADMIN'), createPoll);
 router.get('/:id', getPoll);
 router.patch('/:id/close', authorize('ADMIN'), closePoll);
 router.delete('/:id', authorize('ADMIN'), deletePoll);
+
+router.post('/:id/vote', authorize('USER'), castVote);
+router.get('/:id/my-vote', authorize('USER'), myVoteStatus);
 
 module.exports = router;
