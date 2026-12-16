@@ -14,6 +14,17 @@ npm run dev               # http://localhost:5000
 
 Check it works: `GET http://localhost:5000/api/health` should return `"database": "connected"`.
 
+#Create a file named `.env` inside the `backend` folder with these variables:
+
+PORT=5000
+MONGO_URI=<your MongoDB Atlas connection string, ending with /polling_system>
+JWT_SECRET=<a long random string>
+JWT_EXPIRES_IN=1d
+CLIENT_URL=http://localhost:5173
+ADMIN_NAME=Admin
+ADMIN_EMAIL=<admin email>
+ADMIN_PASSWORD=<admin password>
+
 ## Roles
 
 | Role | Can do |
