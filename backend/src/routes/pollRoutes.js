@@ -6,6 +6,7 @@ const {
   getPoll,
   closePoll,
   deletePoll,
+  getResults
 } = require('../controllers/pollController');
 const { castVote, myVoteStatus } = require('../controllers/voteController');
 
@@ -21,6 +22,7 @@ router.get('/:id', getPoll);
 router.patch('/:id/close', authorize('ADMIN'), closePoll);
 router.delete('/:id', authorize('ADMIN'), deletePoll);
 
+router.get('/:id/results', authorize('ADMIN'), getResults);
 router.post('/:id/vote', authorize('USER'), castVote);
 router.get('/:id/my-vote', authorize('USER'), myVoteStatus);
 
