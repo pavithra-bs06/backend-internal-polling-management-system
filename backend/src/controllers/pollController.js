@@ -114,4 +114,36 @@ const deletePoll = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Poll deleted' });
 });
 
-module.exports = { createPoll, listPolls, getPoll, closePoll, deletePoll };
+// GET /api/polls/:id/results  (ADMIN) - calculated from the votes collection on every request
+const getResults = asyncHandler(async (req, res) => {
+  assertValidId(req.params.id);
+  const poll = await Poll.findOne({ _id: req.params.id, deleted: false });
+  if (!poll) throw new ApiError(404, 'Poll not found');
+
+  const counts = await Vote.aggregate([
+    { $match: { pollId: poll._id } },
+    { $group: { _id: '$optionId', votes: { $sum: 1 } } },
+  ]);
+  const countByOption = new Map(counts.map((c) => [c._id.toString(), c.votes]));
+
+  const totalVotes = counts.reduce((sum, c) => sum + c.votes, 0);
+  // Built from poll.options so options with 0 votes still appear
+  const results = poll.options.map((o) => {
+    const votes = countByOption.get(o._id.toString()) || 0;
+    return {
+      optionId: o._id,
+      text: o.text,
+      votes,
+      percentage: totalVotes ? Math.round((votes / totalVotes) * 10000) / 100 : 0,
+    };
+  });
+
+  res.json({
+    success: true,
+    poll: { id: poll._id, title: poll.title, status: poll.status, isOpen: poll.isOpen() },
+    totalVotes,
+    results,
+  });
+});
+
+module.exports = { createPoll, listPolls, getPoll, closePoll, deletePoll, getResults };
