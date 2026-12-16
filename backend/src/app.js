@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/authRoutes');
+const pollRoutes = require('./routes/pollRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -25,6 +26,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/polls', pollRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
