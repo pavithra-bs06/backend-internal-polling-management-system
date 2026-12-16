@@ -1,11 +1,9 @@
 # Internal Polling Management System
 
-A full stack web application where users vote in company polls and administrators create polls and view results. Voting is limited to one vote per user per poll, enforced by the database.
+Backend for a full stack web application where users vote in company polls and administrators create polls and view results. Voting is limited to one vote per user per poll, enforced by the database.
 
 ## Tech stack
 - Backend: Node.js, Express, MongoDB Atlas (Mongoose), JWT, bcryptjs
-- Frontend: React (Vite) - coming soon
-- Tools: Git, GitHub, VS Code, Postman
 
 ## User roles and permissions
 | Role | Permissions |
